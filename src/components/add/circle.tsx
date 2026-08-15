@@ -14,6 +14,7 @@ export default function AddCircle(props: AddCircleProps) {
   const [circle, setCircle] = useState<CircleWithID | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [warn, setWarn] = useState<string>("");
+  const [placeKanaHint, setPlaceKanaHint] = useState<string>("");
   const { circles, addNewCircle } = useContext(CircleItemContext);
 
   const [sending, setSending] = useState(false);
@@ -143,14 +144,33 @@ export default function AddCircle(props: AddCircleProps) {
                   // 全角数字とアルファベットを半角に変換
                   const value = e.target.value
                     .replace(/[０-９]/g, (char) =>
-                      String.fromCharCode(char.charCodeAt(0) - 0xfee0)
+                      String.fromCharCode(char.charCodeAt(0) - 0xfee0),
                     )
                     .replace(/[Ａ-Ｚａ-ｚ]/g, (char) =>
-                      String.fromCharCode(char.charCodeAt(0) - 0xfee0)
+                      String.fromCharCode(char.charCodeAt(0) - 0xfee0),
                     );
                   e.target.value = value;
+
+                  const hasHiraganaHe = value.includes("へ");
+                  const hasKatakanaHe = value.includes("ヘ");
+                  if (hasHiraganaHe && hasKatakanaHe) {
+                    setPlaceKanaHint(
+                      "「へ」と「ヘ」が混在しています（ひらがな/カタカナを確認してください）",
+                    );
+                  } else if (hasHiraganaHe) {
+                    setPlaceKanaHint("「へ」はひらがなです");
+                  } else if (hasKatakanaHe) {
+                    setPlaceKanaHint("「ヘ」はカタカナです");
+                  } else {
+                    setPlaceKanaHint("");
+                  }
                 }}
               />
+              {placeKanaHint && (
+                <div className="label">
+                  <span className="label-text-alt">{placeKanaHint}</span>
+                </div>
+              )}
 
               <label className="label" htmlFor="circleImage">
                 <span className="label-text">お品書き</span>
@@ -194,7 +214,7 @@ export default function AddCircle(props: AddCircleProps) {
                     (c) =>
                       c.place === formData.place &&
                       c.day === formData.day &&
-                      c.wing === formData.wing
+                      c.wing === formData.wing,
                   ),
               };
               if (duplicateCheck.name) {
@@ -214,7 +234,7 @@ export default function AddCircle(props: AddCircleProps) {
                       ...formData,
                       menuImagePath: fullPath,
                     },
-                    data.id
+                    data.id,
                   );
                 }
 
