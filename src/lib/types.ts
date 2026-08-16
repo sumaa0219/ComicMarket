@@ -1,10 +1,16 @@
 import { z } from "zod";
+import { getCirclePlaceValidationError, normalizeCirclePlaceInput } from "./circlePlace";
 
 export const circle = z.object({
   name: z.string().nonempty().describe("サークル名"),
   day: z.union([z.literal("1"), z.literal("2")]),
   wing: z.union([z.literal("west"), z.literal("east"), z.literal("south")]),
-  place: z.string().nonempty(),
+  place: z.string()
+    .nonempty()
+    .transform(normalizeCirclePlaceInput)
+    .refine((value) => !getCirclePlaceValidationError(value), {
+      message: "出店場所の4〜5文字目は小文字の英数字で、全角英数字は使用できません",
+    }),
 
   menuImagePath: z.string().optional(),
   deleted: z.boolean().default(false).optional(),

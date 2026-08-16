@@ -1,4 +1,8 @@
 import { addCircle, updateCircle, uploadImage } from "@/lib/db";
+import {
+  getCirclePlaceValidationError,
+  normalizeCirclePlaceInput,
+} from "@/lib/circlePlace";
 import { Circle, CircleWithID } from "@/lib/types";
 import { circleWingToString, filterDeleted } from "@/lib/utils";
 import { Fragment, useContext, useRef, useState } from "react";
@@ -14,6 +18,7 @@ export default function AddCircle(props: AddCircleProps) {
   const [circle, setCircle] = useState<CircleWithID | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [warn, setWarn] = useState<string>("");
+  const [placeError, setPlaceError] = useState<string>("");
   const [placeKanaHint, setPlaceKanaHint] = useState<string>("");
   const { circles, addNewCircle } = useContext(CircleItemContext);
 
@@ -141,15 +146,9 @@ export default function AddCircle(props: AddCircleProps) {
                 required
                 disabled={!!circle}
                 onChange={(e) => {
-                  // 全角数字とアルファベットを半角に変換
-                  const value = e.target.value
-                    .replace(/[０-９]/g, (char) =>
-                      String.fromCharCode(char.charCodeAt(0) - 0xfee0),
-                    )
-                    .replace(/[Ａ-Ｚａ-ｚ]/g, (char) =>
-                      String.fromCharCode(char.charCodeAt(0) - 0xfee0),
-                    );
+                  const value = normalizeCirclePlaceInput(e.target.value);
                   e.target.value = value;
+                  setPlaceError(getCirclePlaceValidationError(value));
 
                   const hasHiraganaHe = value.includes("へ");
                   const hasKatakanaHe = value.includes("ヘ");
@@ -166,6 +165,13 @@ export default function AddCircle(props: AddCircleProps) {
                   }
                 }}
               />
+              {placeError && (
+                <div className="label">
+                  <span className="label-text-alt text-error">
+                    {placeError}
+                  </span>
+                </div>
+              )}
               {placeKanaHint && (
                 <div className="label">
                   <span className="label-text-alt">{placeKanaHint}</span>
@@ -194,9 +200,23 @@ export default function AddCircle(props: AddCircleProps) {
             props.onSelect?.(circle);
           } else {
             if (formRef.current) {
+              const normalizedPlace = normalizeCirclePlaceInput(
+                formRef.current.circlePlace.value,
+              );
+              const currentPlaceError =
+                getCirclePlaceValidationError(normalizedPlace);
+              formRef.current.circlePlace.value = normalizedPlace;
+              setPlaceError(currentPlaceError);
+
+              if (currentPlaceError) {
+                void showWarn(currentPlaceError);
+                setSending(false);
+                return;
+              }
+
               const formData: Circle = {
                 name: formRef.current.circleName.value,
-                place: formRef.current.circlePlace.value,
+                place: normalizedPlace,
                 day: formRef.current.circleDay.value,
                 wing: formRef.current.circleWing.value,
               };
