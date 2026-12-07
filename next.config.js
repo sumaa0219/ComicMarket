@@ -43,6 +43,33 @@ const nextConfig = {
       },
     ],
   },
+  async headers() {
+    return [
+      {
+        // /api/db/circle などのAPIエンドポイントを対象にする場合
+        source: "/api/:path*",
+        headers: [
+          {
+            key: "Access-Control-Allow-Origin",
+            value: "https://comiketmanagement.web.app",
+          },
+          {
+            key: "Access-Control-Allow-Methods",
+            value: "GET, POST, PUT, DELETE, OPTIONS",
+          },
+          {
+            key: "Access-Control-Allow-Headers",
+            value: "Content-Type, Authorization",
+          },
+          // Cookieやセッション情報を送る場合は以下も有効化してください
+          // {
+          //   key: "Access-Control-Allow-Credentials",
+          //   value: "true",
+          // },
+        ],
+      },
+    ];
+  },
   // webpack(
   //   /**
   //    * @type {import('webpack').Configuration}
