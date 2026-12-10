@@ -14,6 +14,7 @@ Cloudflare_CA.pem
 .flaskenv*
 !.env.project
 !.env.vault
+!.env.example
 
 # Logs
 logs
