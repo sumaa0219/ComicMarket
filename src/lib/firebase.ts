@@ -1,9 +1,10 @@
 import { FirebaseOptions, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { getStorage, ref } from "firebase/storage";
 import { getPerformance } from "firebase/performance";
 import { Buffer } from 'buffer';
+import { getConfiguredFirestoreDatabaseId } from "./firestoreDatabase";
 
 // Helper function to decode base64-encoded Firebase config
 const getFirebaseConfig = (): FirebaseOptions => {
@@ -38,7 +39,21 @@ const getFirebaseConfig = (): FirebaseOptions => {
 export const firebaseConfig: FirebaseOptions = getFirebaseConfig();
 
 export const firebaseApp = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0]
-export const firestore = getFirestore(firebaseApp)
+/** 使用中の Firestore データベース ID（NEXT_PUBLIC_FIRESTORE_DATABASE_ID で切替） */
+export const firestoreDatabaseId = getConfiguredFirestoreDatabaseId()
+export const firestore = getFirestore(firebaseApp, firestoreDatabaseId)
+
+// ローカル開発・テスト用: Firestore エミュレータに接続する（例 "127.0.0.1:8080"）
+const firestoreEmulatorHost = process.env.NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST
+if (firestoreEmulatorHost) {
+  const [host, port] = firestoreEmulatorHost.split(":")
+  try {
+    connectFirestoreEmulator(firestore, host, Number(port))
+  } catch (error) {
+    // HMR で再評価されたときなど、接続済みなら無視する
+    console.warn("connectFirestoreEmulator skipped:", error)
+  }
+}
 export const auth = getAuth(firebaseApp)
 export const storage = getStorage(firebaseApp)
 export const storageRef = ref(storage);

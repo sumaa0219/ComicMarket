@@ -1,5 +1,7 @@
 import admin, { type ServiceAccount } from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
 import { firebaseConfig } from "./firebase";
+import { getConfiguredFirestoreDatabaseId } from "./firestoreDatabase";
 
 function env(name: string): string {
   const value = process.env[name]
@@ -33,10 +35,14 @@ try {
 export const adminApp = admin.apps.length === 0
   ? admin.initializeApp({
     credential: admin.credential.cert(credential),
-    projectId: firebaseConfig.projectId
+    projectId: firebaseConfig.projectId,
+    // storage.bucket() でデフォルトバケットを使うために必要
+    storageBucket: firebaseConfig.storageBucket,
   })
   : admin.app();
-export const firestore = admin.firestore(adminApp)
+/** 使用中の Firestore データベース ID（NEXT_PUBLIC_FIRESTORE_DATABASE_ID で切替） */
+export const firestoreDatabaseId = getConfiguredFirestoreDatabaseId()
+export const firestore = getFirestore(adminApp, firestoreDatabaseId)
 
 // Storage設定を追加
 export const storage = admin.storage(adminApp)
