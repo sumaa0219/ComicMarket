@@ -1,3 +1,4 @@
+import { eventDayLabel } from "./eventDays";
 import { Circle } from "./types";
 import { circleWingToString } from "./utils";
 
@@ -12,7 +13,7 @@ export default function CircleCard(props: CircleCardProps) {
         <div className="flex flex-col">
           <h2 className="card-title">{props.circle.name}</h2>
           <p>
-            {props.circle.day}日目 {circleWingToString(props.circle.wing)} {props.circle.place}
+            {eventDayLabel(props.circle.day)} {circleWingToString(props.circle.wing)} {props.circle.place}
           </p>
         </div>
         <div className="card-actions justify-end ml-2">

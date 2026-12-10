@@ -3,6 +3,7 @@ import {
   getCirclePlaceValidationError,
   normalizeCirclePlaceInput,
 } from "@/lib/circlePlace";
+import { EVENT_DAYS, eventDayLabel } from "@/lib/eventDays";
 import { Circle, CircleWithID } from "@/lib/types";
 import { circleWingToString, filterDeleted } from "@/lib/utils";
 import { Fragment, useContext, useRef, useState } from "react";
@@ -42,7 +43,7 @@ export default function AddCircle(props: AddCircleProps) {
           <div className="flex flex-col">
             <div className="flex justify-center">{circle.name}</div>
             <div className="flex justify-center">
-              {circle.day}日目 {circleWingToString(circle.wing)} {circle.place}
+              {eventDayLabel(circle.day)} {circleWingToString(circle.wing)} {circle.place}
             </div>
           </div>
         )}
@@ -79,24 +80,18 @@ export default function AddCircle(props: AddCircleProps) {
                 <span className="label-text">出店日</span>
               </label>
               <div className="join w-full">
-                <input
-                  className="join-item btn w-1/2"
-                  type="radio"
-                  name="circleDay"
-                  aria-label="1日目"
-                  value="1"
-                  required
-                  disabled={!!circle}
-                />
-                <input
-                  className="join-item btn w-1/2"
-                  type="radio"
-                  name="circleDay"
-                  aria-label="2日目"
-                  value="2"
-                  required
-                  disabled={!!circle}
-                />
+                {EVENT_DAYS.map((day) => (
+                  <input
+                    key={day}
+                    className="join-item btn flex-1"
+                    type="radio"
+                    name="circleDay"
+                    aria-label={eventDayLabel(day)}
+                    value={day}
+                    required
+                    disabled={!!circle}
+                  />
+                ))}
               </div>
 
               <label className="label">

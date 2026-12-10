@@ -1,4 +1,5 @@
 import CircleCard from "@/lib/circleCard"
+import { EVENT_DAYS, eventDayLabel } from "@/lib/eventDays"
 import { CircleCondition, CircleWithID, circle, circleCondition } from "@/lib/types"
 import { isMatchCondition } from "@/lib/utils"
 import { Fragment, useCallback, useEffect, useRef, useState } from "react"
@@ -73,8 +74,9 @@ export default function CircleFilterForm(props: CircleFilterFormProps) {
           <span className="label-text">出店日</span>
         </label>
         <div className="join">
-          <input className="join-item btn" type="checkbox" name="circleDay" aria-label="1日目" value="1" defaultChecked />
-          <input className="join-item btn" type="checkbox" name="circleDay" aria-label="2日目" value="2" defaultChecked />
+          {EVENT_DAYS.map(day => (
+            <input key={day} className="join-item btn" type="checkbox" name="circleDay" aria-label={eventDayLabel(day)} value={day} defaultChecked />
+          ))}
         </div>
       </div>
 

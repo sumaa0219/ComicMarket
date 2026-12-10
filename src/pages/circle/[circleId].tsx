@@ -1,6 +1,7 @@
 import Layout from "@/components/layout";
 import Priority from "@/components/priority";
 import { getAllItems, getAllUsers, getCircle, getURL, removeCircle, updateCircle, updatePriority, uploadImage } from "@/lib/db";
+import { EVENT_DAYS, eventDayLabel } from "@/lib/eventDays";
 import { CircleWithID, ItemWithID, UserdataWithID, circleWithID } from "@/lib/types";
 import { circleWingToString } from "@/lib/utils";
 import { NextPageContext } from "next";
@@ -59,7 +60,7 @@ export default function Circle(props: ItemProps) {
           }}
         />
         <button className="text-2xl" onClick={() => circleEditDialogRef?.current?.showModal()}>
-          {circle.day}日目
+          {eventDayLabel(circle.day)}
         </button>
         <button className="text-xl" onClick={() => circleEditDialogRef?.current?.showModal()}>
           {circleWingToString(circle.wing)}{circle.place}
@@ -70,16 +71,13 @@ export default function Circle(props: ItemProps) {
             {/* <p className="py-4">Press ESC key or click the button below to close</p> */}
             <div className="join">
               {
-                [
-                  ["1", "1日目"],
-                  ["2", "2日目"],
-                ].map(([value, label]) => (
+                EVENT_DAYS.map(value => (
                   <input
                     key={value}
                     className="join-item btn"
                     type="radio"
                     name="circleDayChangeForm"
-                    aria-label={label}
+                    aria-label={eventDayLabel(value)}
                     value={value}
                     required
                     defaultChecked={circle.day === value}

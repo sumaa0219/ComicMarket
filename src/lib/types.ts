@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { getCirclePlaceValidationError, normalizeCirclePlaceInput } from "./circlePlace";
+import { EVENT_DAYS, type EventDay, eventDaysRecord } from "./eventDays";
 
 export const circle = z.object({
   name: z.string().nonempty().describe("サークル名"),
-  day: z.union([z.literal("1"), z.literal("2")]),
+  day: z.enum(EVENT_DAYS).describe("出店日"),
   wing: z.union([z.literal("west"), z.literal("east"), z.literal("south")]),
   place: z.string()
     .nonempty()
@@ -47,10 +48,10 @@ export type ItemWithID = z.infer<typeof itemWithID>
 export const circleCondition = z.object({
   name: z.string().default("").describe("サークル名"),
   place: z.string().default("").describe("場所"),
-  days: z.object({
-    "1": z.boolean(),
-    "2": z.boolean(),
-  }).default({ "1": true, "2": true }).describe("日付"),
+  // 条件に無い日付キーは「絞り込まない（true）」として扱う
+  days: z.object(
+    Object.fromEntries(EVENT_DAYS.map((day) => [day, z.boolean().default(true)])) as Record<EventDay, z.ZodDefault<z.ZodBoolean>>
+  ).default(eventDaysRecord(true)).describe("日付"),
   wings: z.object({
     west: z.boolean(),
     east: z.boolean(),

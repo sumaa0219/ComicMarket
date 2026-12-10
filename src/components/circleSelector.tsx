@@ -1,3 +1,4 @@
+import { EVENT_DAYS, eventDayLabel, eventDaysRecord } from "@/lib/eventDays";
 import type { CircleCondition, CircleWithID } from "@/lib/types";
 import { circleWingToString, filterDeleted, isMatchCondition } from "@/lib/utils";
 import { createContext, useContext, useState, useRef, useEffect, Fragment, Dispatch, SetStateAction } from "react";
@@ -12,10 +13,7 @@ const FormDataContext = createContext({
   data: {
     name: "",
     place: "",
-    days: {
-      "1": true,
-      "2": true,
-    },
+    days: eventDaysRecord(true),
     wings: {
       west: true,
       east: true,
@@ -65,8 +63,9 @@ export function CircleSelectorForm(props: CircleSelectorFormProps) {
               }
             }))}
           >
-            <input className="join-item btn" type="checkbox" name="circleDay" aria-label="1日目" value="1" defaultChecked />
-            <input className="join-item btn" type="checkbox" name="circleDay" aria-label="2日目" value="2" defaultChecked />
+            {EVENT_DAYS.map(day => (
+              <input key={day} className="join-item btn" type="checkbox" name="circleDay" aria-label={eventDayLabel(day)} value={day} defaultChecked />
+            ))}
           </div>
         </div>
 
@@ -108,10 +107,7 @@ export function CircleSelectorComponent(props: CircleSelectorComponentProps) {
   const [formData, setFormData] = useState<CircleCondition>({
     name: "",
     place: "",
-    days: {
-      "1": true,
-      "2": true,
-    },
+    days: eventDaysRecord(true),
     wings: {
       west: true,
       east: true,
@@ -144,7 +140,7 @@ export function CircleSelectorComponent(props: CircleSelectorComponentProps) {
             key={i}
           >
             <div className="w-2/5 max-w-[40%] pl-2 overflow-hidden whitespace-nowrap overflow-ellipsis">{c.name}</div>
-            <div className="w-1/5 flex justify-center">{c.day}日目</div>
+            <div className="w-1/5 flex justify-center">{eventDayLabel(c.day)}</div>
             <div className="w-1/5 flex justify-center">
               {circleWingToString(c.wing)}
             </div>

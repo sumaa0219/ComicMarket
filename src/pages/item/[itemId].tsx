@@ -2,6 +2,7 @@ import TrashIcon from "@/components/TrashIcon";
 import Layout from "@/components/layout";
 import Priority from "@/components/priority";
 import { getAllUsers, getCircle, getItem, removeBuyer, updateItem, updatePriority } from "@/lib/db";
+import { eventDayLabel } from "@/lib/eventDays";
 import { CircleWithID, ItemWithID, UserdataWithID } from "@/lib/types";
 import { circleWingToString } from "@/lib/utils";
 import { NextPageContext } from "next";
@@ -77,7 +78,7 @@ export default function Item(props: ItemProps) {
       </div>
       <Link className="flex flex-row mt-4" href={`/circle/${props.circle.id}`}>
         <div className="text-xl">{props.circle.name}</div>
-        <div className="text-xl ml-4">{props.circle.day}日目 {circleWingToString(props.circle.wing)} {props.circle.place}</div>
+        <div className="text-xl ml-4">{eventDayLabel(props.circle.day)} {circleWingToString(props.circle.wing)} {props.circle.place}</div>
       </Link>
     </form>
 

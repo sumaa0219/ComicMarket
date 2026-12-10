@@ -1,6 +1,7 @@
 import CircleFilterForm from "@/components/circleFilterForm"
 import Layout from "@/components/layout"
 import { getAllCircles, getAllItems } from "@/lib/db"
+import { eventDayLabel } from "@/lib/eventDays"
 import { CircleWithID, CircleCondition, circleCondition, ItemWithID } from "@/lib/types"
 import { circleWingToString, filterDeleted, isMatchCondition, sortCircleByDP } from "@/lib/utils"
 import { For } from "million/react"
@@ -61,7 +62,7 @@ export default function ListCircle(props: ListCircleProps) {
                       {c.deleted ? `${c.name} (削除済み)` : c.name}
                     </Link>
                   </td>
-                  <td>{c.day}日目</td>
+                  <td>{eventDayLabel(c.day)}</td>
                   <td>{circleWingToString(c.wing)}</td>
                   <td>{c.place}</td>
                   <td className="block">

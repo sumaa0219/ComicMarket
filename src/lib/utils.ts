@@ -1,4 +1,5 @@
 import { getCircle } from "./db"
+import { eventDayLabel } from "./eventDays"
 import { CircleCondition, CircleWithID, ItemWithID, circleCondition, circleWithID } from "./types"
 
 /**
@@ -29,7 +30,8 @@ export function isMatchCondition(conditionArg: CircleCondition, circleArg: Circl
       condition.place.length === 0 || circle.place.includes(condition.place)
     ) &&
     (
-      condition.days[circle.day]
+      // 条件に存在しない日付キーは絞り込まない
+      (condition.days as Record<string, boolean | undefined>)[circle.day] !== false
     ) &&
     (
       condition.wings[circle.wing]
@@ -96,7 +98,7 @@ export function getCircleById(id: CircleWithID["id"], circle: CircleWithID[]): C
  * サークル情報を日付と場所に変換
  */
 export function circleToDatePlaceString(circle: CircleWithID): string {
-  return `${circle.day}日目 ${circleWingToString(circle.wing)}${circle.place}`
+  return `${eventDayLabel(circle.day)} ${circleWingToString(circle.wing)}${circle.place}`
 }
 
 /**
